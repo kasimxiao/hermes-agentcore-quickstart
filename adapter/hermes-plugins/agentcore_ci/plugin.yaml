@@ -1,0 +1,6 @@
+name: agentcore_ci
+version: 0.1.0
+description: "Terminal backend: run terminal / execute_code / file tools / skill scripts inside an Amazon Bedrock AgentCore Code Interpreter session"
+kind: backend
+author: 王骁
+requires_hermes: ">=0.23.0"

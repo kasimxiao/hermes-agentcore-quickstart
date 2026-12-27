@@ -1,0 +1,222 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Identity",
+      "Effect": "Allow",
+      "Action": [
+        "sts:GetCallerIdentity",
+        "iam:ListRoles"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "S3DataBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:ListBucket",
+        "s3:ListBucketVersions",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:PutEncryptionConfiguration",
+        "s3:PutBucketVersioning",
+        "s3:PutBucketTagging",
+        "s3:PutBucketPolicy",
+        "s3:GetBucketPolicy",
+        "s3:DeleteBucket"
+      ],
+      "Resource": "arn:aws:s3:::<PREFIX>-<ACCOUNT>-<REGION>"
+    },
+    {
+      "Sid": "S3DataObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ],
+      "Resource": "arn:aws:s3:::<PREFIX>-<ACCOUNT>-<REGION>/*"
+    },
+    {
+      "Sid": "EcrRepository",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:CreateRepository",
+        "ecr:DescribeRepositories",
+        "ecr:DescribeImages",
+        "ecr:TagResource",
+        "ecr:BatchDeleteImage",
+        "ecr:DeleteRepository"
+      ],
+      "Resource": "arn:aws:ecr:<REGION>:<ACCOUNT>:repository/<PREFIX>"
+    },
+    {
+      "Sid": "IamRolesCreatedByDeploy",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:GetRole",
+        "iam:TagRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:DeleteRole"
+      ],
+      "Resource": "arn:aws:iam::<ACCOUNT>:role/<PREFIX>-*"
+    },
+    {
+      "Sid": "PassRolesToAgentCoreCodeBuildLambda",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::<ACCOUNT>:role/<PREFIX>-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": [
+            "bedrock-agentcore.amazonaws.com",
+            "codebuild.amazonaws.com",
+            "lambda.amazonaws.com"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "CodeBuildProject",
+      "Effect": "Allow",
+      "Action": [
+        "codebuild:CreateProject",
+        "codebuild:BatchGetProjects",
+        "codebuild:StartBuild",
+        "codebuild:BatchGetBuilds",
+        "codebuild:DeleteProject"
+      ],
+      "Resource": "arn:aws:codebuild:<REGION>:<ACCOUNT>:project/<PREFIX>-build"
+    },
+    {
+      "Sid": "AgentCoreList",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:ListAgentRuntimes",
+        "bedrock-agentcore:ListCodeInterpreters"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AgentCoreCreateTaggedWithPrefix",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:CreateAgentRuntime",
+        "bedrock-agentcore:CreateAgentRuntimeEndpoint",
+        "bedrock-agentcore:CreateCodeInterpreter",
+        "bedrock-agentcore:TagResource"
+      ],
+      "Resource": [
+        "arn:aws:bedrock-agentcore:<REGION>:<ACCOUNT>:runtime/*",
+        "arn:aws:bedrock-agentcore:<REGION>:<ACCOUNT>:code-interpreter-custom/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "<PREFIX>"
+        }
+      }
+    },
+    {
+      "Sid": "AgentCoreRuntimes",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:CreateAgentRuntimeEndpoint",
+        "bedrock-agentcore:GetAgentRuntime",
+        "bedrock-agentcore:UpdateAgentRuntime",
+        "bedrock-agentcore:DeleteAgentRuntime",
+        "bedrock-agentcore:DeleteAgentRuntimeEndpoint",
+        "bedrock-agentcore:TagResource"
+      ],
+      "Resource": [
+        "arn:aws:bedrock-agentcore:<REGION>:<ACCOUNT>:runtime/<PREFIX_UNDERSCORE>_*"
+      ]
+    },
+    {
+      "Sid": "AgentCoreWorkloadIdentity",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:CreateWorkloadIdentity",
+        "bedrock-agentcore:GetWorkloadIdentity",
+        "bedrock-agentcore:DeleteWorkloadIdentity",
+        "bedrock-agentcore:TagResource"
+      ],
+      "Resource": [
+        "arn:aws:bedrock-agentcore:<REGION>:<ACCOUNT>:workload-identity-directory/default",
+        "arn:aws:bedrock-agentcore:<REGION>:<ACCOUNT>:workload-identity-directory/default/workload-identity/<PREFIX_UNDERSCORE>_*"
+      ]
+    },
+    {
+      "Sid": "AgentCoreCodeInterpreterOptional",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:GetCodeInterpreter",
+        "bedrock-agentcore:DeleteCodeInterpreter",
+        "bedrock-agentcore:ListCodeInterpreterSessions",
+        "bedrock-agentcore:StopCodeInterpreterSession",
+        "bedrock-agentcore:TagResource"
+      ],
+      "Resource": "arn:aws:bedrock-agentcore:<REGION>:<ACCOUNT>:code-interpreter-custom/<PREFIX_UNDERSCORE>_ci-*"
+    },
+    {
+      "Sid": "ReadLogsForTroubleshooting",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups",
+        "logs:DescribeLogStreams",
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents",
+        "logs:StartLiveTail"
+      ],
+      "Resource": [
+        "arn:aws:logs:<REGION>:<ACCOUNT>:log-group:/aws/codebuild/<PREFIX>-build*",
+        "arn:aws:logs:<REGION>:<ACCOUNT>:log-group:/aws/bedrock-agentcore/runtimes/<PREFIX_UNDERSCORE>_*"
+      ]
+    },
+    {
+      "Sid": "CronRunnerLambda",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:GetFunction",
+        "lambda:GetFunctionConfiguration",
+        "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration",
+        "lambda:PutFunctionEventInvokeConfig",
+        "lambda:TagResource",
+        "lambda:DeleteFunction"
+      ],
+      "Resource": "arn:aws:lambda:<REGION>:<ACCOUNT>:function:<PREFIX>-*"
+    },
+    {
+      "Sid": "SchedulerGroups",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:CreateScheduleGroup",
+        "scheduler:GetScheduleGroup",
+        "scheduler:DeleteScheduleGroup",
+        "scheduler:TagResource"
+      ],
+      "Resource": "arn:aws:scheduler:<REGION>:<ACCOUNT>:schedule-group/<PREFIX>-*"
+    },
+    {
+      "Sid": "SchedulerDeleteSchedulesInGroups",
+      "Effect": "Allow",
+      "Action": "scheduler:DeleteSchedule",
+      "Resource": "arn:aws:scheduler:<REGION>:<ACCOUNT>:schedule/<PREFIX>-*/*"
+    },
+    {
+      "Sid": "SchedulerList",
+      "Effect": "Allow",
+      "Action": "scheduler:ListScheduleGroups",
+      "Resource": "*"
+    }
+  ]
+}

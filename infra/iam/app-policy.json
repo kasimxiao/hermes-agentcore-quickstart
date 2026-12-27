@@ -1,0 +1,70 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeHermesRuntimes",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:InvokeAgentRuntime",
+        "bedrock-agentcore:InvokeAgentRuntimeForUser",
+        "bedrock-agentcore:StopRuntimeSession"
+      ],
+      "Resource": "arn:aws:bedrock-agentcore:<REGION>:<ACCOUNT>:runtime/<PREFIX_UNDERSCORE>_*"
+    },
+    {
+      "Sid": "UploadAttachments",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::<PREFIX>-<ACCOUNT>-<REGION>/users/*/inbox/*"
+    },
+    {
+      "Sid": "DownloadGeneratedFiles",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::<PREFIX>-<ACCOUNT>-<REGION>/users/*/outbox/*"
+    },
+    {
+      "Sid": "PersonalMcpSecretsOptional",
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:CreateSecret",
+        "secretsmanager:PutSecretValue",
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:DeleteSecret"
+      ],
+      "Resource": "arn:aws:secretsmanager:<REGION>:<ACCOUNT>:secret:<PREFIX>/users/*"
+    },
+    {
+      "Sid": "ScheduledTasksOptional",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:GetSchedule",
+        "scheduler:DeleteSchedule"
+      ],
+      "Resource": "arn:aws:scheduler:<REGION>:<ACCOUNT>:schedule/<PREFIX>-*/*"
+    },
+    {
+      "Sid": "ScheduledTasksListOptional",
+      "Effect": "Allow",
+      "Action": "scheduler:ListSchedules",
+      "Resource": "*"
+    },
+    {
+      "Sid": "ScheduledTaskResultsListOptional",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::<PREFIX>-<ACCOUNT>-<REGION>",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": "users/*/cron-output/*"
+        }
+      }
+    },
+    {
+      "Sid": "ScheduledTaskResultsReadOptional",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::<PREFIX>-<ACCOUNT>-<REGION>/users/*/cron-output/*"
+    }
+  ]
+}

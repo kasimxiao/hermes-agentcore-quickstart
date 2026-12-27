@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+infra/config.env
+infra/state.json*
+infra/policies/
+tests/.tmp/
+tests/report-*.json
+org-content/common/mcp.yaml

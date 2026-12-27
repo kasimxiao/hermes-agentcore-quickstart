@@ -1,0 +1,6 @@
+## Synced into the AgentCore Code Interpreter home by the agentcore_ci plugin (HERMES_CI_HOME_OVERLAY).
+## The sandbox image ships DroidSansFallbackFull.ttf (CJK) but matplotlib defaults to DejaVu Sans only,
+## so Chinese labels render as boxes. An explicit family list enables per-glyph fallback (matplotlib >= 3.6):
+## Latin/digits/minus from DejaVu Sans, CJK from Droid Sans Fallback.
+font.family: DejaVu Sans, Droid Sans Fallback
+font.sans-serif: DejaVu Sans, Droid Sans Fallback, Bitstream Vera Sans, Arial, sans-serif

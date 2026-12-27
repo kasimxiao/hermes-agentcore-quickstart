@@ -1,0 +1,12 @@
+# 企业 MCP 清单(可选)。改名为 mcp.yaml(公共)或放到 roles/<岗位>/mcp.yaml(岗位专属)，再执行 python infra/deploy.py org 发布。
+# 适配层把每一项加进 Hermes 的 mcp_servers(名字自动加 org- 前缀)，新会话生效、已有会话约 1 分钟内对账生效。
+servers:
+  corp-directory:                      # → org-corp-directory
+    type: gateway                      # gateway / agentcore-runtime：经 mcp-proxy-for-aws 用执行角色 SigV4 代签(需给执行角色加 InvokeGateway / InvokeAgentRuntime 权限)
+    url: https://<gateway-id>.gateway.bedrock-agentcore.<region>.amazonaws.com/mcp
+    desc: 通讯录/公告
+  idc-ticket:
+    type: http                         # http：直连已有的 MCP 服务(需 microVM 能访问到，PUBLIC 网络模式走公网)
+    url: https://mcp.example.com/mcp
+    headers:
+      Authorization: "Bearer ${TICKET_TOKEN}"   # ${VAR}：企业共用令牌放 ORG_SECRET(config.env)；按人不同的放该用户的 Secrets Manager <PREFIX>/users/<sid>/mcp

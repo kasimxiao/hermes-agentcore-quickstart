@@ -1,0 +1,13 @@
+# 客户自己的 Hermes 配置覆盖(可选)。适配层先生成 config.yaml，再把本文件深度合并上去：
+#   - 字典逐层合并；列表、字符串、数字整体替换
+#   - 运行中想改、又不想重建镜像：把同格式的文件放到 s3://<桶>/org/common/hermes-config.yaml，
+#     新会话生效、已有会话约 20 秒内对账生效(合并顺序：适配层默认 → 本文件 → org 文件)
+# 适配层默认值见 docs/03-适配层说明.md 的"生成的 config.yaml"。下面是常见改法的示例(默认全部注释)：
+#
+# agent:
+#   disabled_toolsets: [kanban, cronjob, image_gen, video_gen, tts, computer_use]   # 例：重新开启 web、browser
+# model:
+#   default: global.anthropic.claude-sonnet-4-6        # 也可用环境变量 ENT_MODEL
+# approvals:
+#   mode: "off"                                         # AgentCore 上无人值守，保持 off
+{}
