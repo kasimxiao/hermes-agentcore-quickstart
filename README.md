@@ -6,16 +6,9 @@
 
 Hermes 本体不改一行：在你的镜像上**只加一层**适配层(`adapter/`)，由它对接 AgentCore 的调用协议、准备用户数据和配置，再交给镜像里原来的 Hermes 网关。
 
-```
-业务后端 / 测试客户端 ──InvokeAgentRuntime(runtimeSessionId=用户)──▶ AgentCore Runtime V2
-                                                                       │ 每个用户一个 microVM
-                                                                       ▼
-                                   ┌──────────── 你的 Hermes 镜像 + 适配层 ────────────┐
-                                   │ 适配层 :8080 ──转发──▶ Hermes 网关 127.0.0.1:8642 │
-                                   │  恢复/备份用户数据      Agent 循环 → 模型(Bedrock 或任意供应商)│
-                                   └───────────────────────────────────────────────────┘
-                     S3：org/(企业 skill，只读挂载)   users/<用户>/(备份、附件、生成文件)
-```
+![架构图](docs/architecture.png)
+
+架构图源文件 `docs/architecture.drawio`(可用 draw.io 编辑)，由 `scripts/gen_arch.py` 生成。
 
 ## 目录
 
@@ -26,7 +19,8 @@ Hermes 本体不改一行：在你的镜像上**只加一层**适配层(`adapter
 | `client/hermes_client.py` | 命令行测试客户端(对话、流式、附件、历史、停止会话、定时任务) |
 | `tests/acceptance.py` | 自动验收：部署后一条命令跑 20 多项检查，输出通过/失败表(见 09) |
 | `org-content/` | 企业内容：`common/`(所有岗位)、`roles/<岗位>/`(岗位专属)，各自可放 `skills/`、`mcp.yaml`、`hermes-config.yaml` |
-| `docs/` | 详细说明(见下) |
+| `docs/` | 详细说明(见下)、架构图 `architecture.png` / `.drawio` |
+| `scripts/` | 架构图生成脚本 |
 
 ## 30 分钟跑通
 
