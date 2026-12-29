@@ -15,7 +15,7 @@ Hermes 本体不改一行：在你的镜像上**只加一层**适配层(`adapter
 | 路径 | 内容 |
 | --- | --- |
 | `adapter/` | 镜像构建上下文：`Dockerfile`(在你的镜像上加层)、`shim.py`(适配层)、`ent_tools.py`(本地 MCP 工具)、`config-overlay.yaml`(保留你自己的 Hermes 配置)、`selfcheck.sh`(构建期兼容性自检)、`hermes-plugins/agentcore_ci`(可选：代码执行放到 Code Interpreter) |
-| `infra/` | `deploy.py` 一键部署、`cleanup.py` 一键清理、`lambda/cron_runner.py` 定时任务执行器、`config.env.example` 配置模板、`iam/` 所需权限策略(部署者 / 业务调用方)、`role-policies/` 岗位额外权限 |
+| `infra/` | `check.py` 部署前预检、`deploy.py` 一键部署、`cleanup.py` 一键清理、`lambda/cron_runner.py` 定时任务执行器、`config.env.example` 配置模板、`iam/` 所需权限策略(部署者 / 业务调用方)、`role-policies/` 岗位额外权限 |
 | `client/hermes_client.py` | 命令行测试客户端(对话、流式、附件、历史、停止会话、定时任务) |
 | `tests/acceptance.py` | 自动验收：部署后一条命令跑 20 多项检查，输出通过/失败表(见 09) |
 | `org-content/` | 企业内容：`common/`(所有岗位)、`roles/<岗位>/`(岗位专属)，各自可放 `skills/`、`mcp.yaml`、`hermes-config.yaml` |
@@ -33,10 +33,13 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -U boto3 pyyaml
 # 1. 配置：至少改 REGION / PREFIX / HERMES_IMAGE / MODEL
 cp infra/config.env.example infra/config.env && vi infra/config.env
 
-# 2. 部署(约 15~20 分钟：建桶/ECR → CodeBuild 构建镜像 → 建执行角色与 runtime)
+# 2. 预检(约 10~30 秒，只读：配置、凭证、镜像是否有 arm64、模型能否调用)
+python infra/check.py
+
+# 3. 部署(约 15~20 分钟：建桶/ECR → CodeBuild 构建镜像 → 建执行角色与 runtime)
 python infra/deploy.py
 
-# 3. 测试
+# 4. 测试
 python client/hermes_client.py alice chat "你好，你能做什么？"
 python client/hermes_client.py alice stream "用三句话介绍 AgentCore Runtime"
 python client/hermes_client.py alice sessions
