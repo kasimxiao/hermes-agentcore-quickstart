@@ -311,10 +311,12 @@ def t_restore(c):
 def t_idle(c):
     if not ARGS.idle:
         return "SKIP: 加 --idle 才跑(要等 IDLE_TIMEOUT + 60 s)"
-    import boto3
-    ctl = S.client("bedrock-agentcore-control")
-    rid = ST["runtimes"][c.role]["id"]
-    idle = ctl.get_agent_runtime(agentRuntimeId=rid)["lifecycleConfiguration"]["idleRuntimeSessionTimeout"]
+    # 空闲超时：deploy.py 写在 state.json 里；老的 state 没有时读 config.env(调用方身份没有读 runtime 配置的权限，也不需要)
+    idle = ST["runtimes"][c.role].get("idle_timeout")
+    if not idle:
+        envf = os.path.join(ROOT, "infra", "config.env")
+        kv = dict(l.split("#")[0].strip().split("=", 1) for l in open(envf) if "=" in l.split("#")[0]) if os.path.isfile(envf) else {}
+        idle = int(kv.get("IDLE_TIMEOUT") or 900)
     u = user("carol")
     code = f"ID-{secrets.token_hex(2)}"
     conv = c.chat(u, f"记住暗号 {code}，只回复：好")["conversation_id"]

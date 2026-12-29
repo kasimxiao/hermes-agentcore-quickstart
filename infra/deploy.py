@@ -514,7 +514,8 @@ def runtimes(ci, only=None):
         wait(lambda: ac.get_agent_runtime(agentRuntimeId=rid)["status"], ["READY"], ["CREATE_FAILED", "UPDATE_FAILED"], every=10, label=name)
         g = ac.get_agent_runtime(agentRuntimeId=rid)
         print(f"{name} READY version {g['agentRuntimeVersion']} ({round(time.time() - t0)} s)")
-        out[role] = {"id": rid, "arn": g["agentRuntimeArn"], "version": g["agentRuntimeVersion"], "exec_role": arn_role}
+        out[role] = {"id": rid, "arn": g["agentRuntimeArn"], "version": g["agentRuntimeVersion"], "exec_role": arn_role,
+                     "idle_timeout": int(CFG["IDLE_TIMEOUT"])}
     bucket_policy()
     state(runtimes=out, secret_prefix=SECRET_PREFIX)
     if sched:
