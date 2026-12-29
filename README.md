@@ -30,19 +30,19 @@ Hermes 本体不改一行：在你的镜像上**只加一层**适配层(`adapter
 # 0. 依赖(需要 boto3 >= 1.45)
 python3 -m venv .venv && . .venv/bin/activate && pip install -U boto3 pyyaml
 
-# 1. 配置：至少改 REGION / PREFIX / HERMES_IMAGE / MODEL
+# 1. 可选：镜像只在本地时，检查并推到本账号 ECR(需要 Docker)，记下输出的 HERMES_IMAGE
+python infra/push_image.py my-hermes:v1 --region us-east-1
+
+# 2. 配置：至少改 REGION / PREFIX / HERMES_IMAGE / MODEL
 cp infra/config.env.example infra/config.env && vi infra/config.env
 
-# 1.5 可选：镜像只在本地时，检查并推到本账号 ECR(需要 Docker；会把 HERMES_IMAGE 写进 config.env)
-python infra/push_image.py my-hermes:v1 --set-config
-
-# 2. 预检(约 10~30 秒，只读：配置、凭证、镜像是否有 arm64、模型能否调用)
+# 3. 预检(约 10~30 秒，只读：配置、凭证、镜像是否有 arm64、模型能否调用)
 python infra/check.py
 
-# 3. 部署(约 15~20 分钟：建桶/ECR → CodeBuild 构建镜像 → 建执行角色与 runtime)
+# 4. 部署(约 15~20 分钟：建桶/ECR → CodeBuild 构建镜像 → 建执行角色与 runtime)
 python infra/deploy.py
 
-# 4. 测试
+# 5. 测试
 python client/hermes_client.py alice chat "你好，你能做什么？"
 python client/hermes_client.py alice stream "用三句话介绍 AgentCore Runtime"
 python client/hermes_client.py alice sessions

@@ -80,6 +80,10 @@ ACCT = S.client("sts").get_caller_identity()["Account"]
 BUCKET = CFG.get("BUCKET") or f"{P}-{ACCT}-{R}"
 REPO = P
 ROLES = [x.strip() for x in CFG["ROLES"].split(",") if x.strip()]
+_bm = re.match(r"^(\d{12})\.dkr\.ecr\.([a-z0-9-]+)\.amazonaws\.com/([^:@]+)", CFG["HERMES_IMAGE"])
+if _bm and _bm.group(1) == ACCT and _bm.group(2) == R and _bm.group(3) == REPO:
+    sys.exit(f"HERMES_IMAGE 的 ECR 仓库不能叫 {REPO}(和 PREFIX 同名)：那是部署脚本放适配后镜像的仓库，cleanup.py 会删它。"
+             f"把你的镜像推到另一个仓库(如 {P}-hermes)，或换一个 PREFIX")
 RT_NAME = lambda role: f"{P.replace('-', '_')}_{role.replace('-', '_')}"
 SECRET_PREFIX = f"{P}/users"
 SID = "${aws:AgentCoreRuntimeSourceSid}"

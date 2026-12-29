@@ -3,12 +3,13 @@
 
   python infra/push_image.py <本地镜像> [--tag v1] [--repo 仓库名] [--region 区域] [--set-config] [--force]
 
-例：python infra/push_image.py my-hermes:v1 --set-config
+例：python infra/push_image.py my-hermes:v1 --region us-east-1            # 还没有 config.env 时，输出 ECR 地址，填进 HERMES_IMAGE
+    python infra/push_image.py my-hermes:v2 --set-config                  # 已有 config.env 时，用其中的 REGION/PREFIX，并自动改 HERMES_IMAGE
 
 需要：本机 Docker、boto3，以及能建 ECR 仓库、推镜像的 AWS 凭证(ecr:CreateRepository / DescribeRepositories /
 DescribeImages / GetAuthorizationToken / InitiateLayerUpload / UploadLayerPart / CompleteLayerUpload /
 BatchCheckLayerAvailability / PutImage / TagResource)。
-仓库默认叫 <PREFIX>-hermes(和部署脚本自己用的 <PREFIX> 仓库分开，cleanup.py 不会删它)，tag 不可覆盖、推送时扫描漏洞。
+仓库默认叫 <PREFIX>-hermes，没有 config.env 时叫 hermes-agent(都和部署脚本自己用的 <PREFIX> 仓库分开，cleanup.py 不会删它)，tag 不可覆盖、推送时扫描漏洞。
 
 检查项(和构建时的 adapter/selfcheck.sh 一致，提前在本机发现问题)：
   镜像是 linux/arm64 · hermes 命令在 PATH 上 · 支持 hermes gateway run --no-supervise · s6 入口 /init · hermes 用户
@@ -170,5 +171,5 @@ if a.set_config:
     if cfg.get("HERMES_IMAGE") and cfg["HERMES_IMAGE"] != uri:
         print("   换了镜像：已部署过的话把 IMAGE_TAG 也换成新值，再 deploy.py build + runtime")
 else:
-    print(f"在 infra/config.env 里填：HERMES_IMAGE={uri}(或加 --set-config 自动写入)")
-print("下一步：python infra/check.py，然后 python infra/deploy.py")
+    print(f"填配置时把这一行写进 infra/config.env：\n\n  HERMES_IMAGE={uri}\n")
+print("下一步：" + ("" if a.set_config else "填好 infra/config.env，") + "python infra/check.py，然后 python infra/deploy.py")
