@@ -24,11 +24,14 @@ def out(level, item, detail=""):
 
 # ---------------------------------------------------------------- 1. 本机与配置
 print("== 1. 本机与配置")
-out("OK" if sys.version_info >= (3, 10) else "FAIL", "Python", sys.version.split()[0] + ("" if sys.version_info >= (3, 10) else "，需要 3.10+"))
+UV_HINT = ("。CloudShell / Amazon Linux 2023 自带 3.9，可以这样装 3.12：python3 -m pip install --user uv && "
+           "~/.local/bin/uv venv --python 3.12 ~/hqs-venv && . ~/hqs-venv/bin/activate && uv pip install -U boto3 pyyaml")
+out("OK" if sys.version_info >= (3, 10) else "FAIL", "Python", sys.version.split()[0] + ("" if sys.version_info >= (3, 10) else
+    "，需要 3.10+(boto3 1.45 起不再支持 3.9)" + UV_HINT))
 try:
     import boto3, botocore
     v = tuple(int(x) for x in boto3.__version__.split(".")[:2])
-    out("OK" if v >= (1, 45) else "FAIL", "boto3", boto3.__version__ + ("" if v >= (1, 45) else "，需要 >= 1.45：pip install -U boto3"))
+    out("OK" if v >= (1, 45) else "FAIL", "boto3", boto3.__version__ + ("" if v >= (1, 45) else ("，需要 >= 1.45：pip install -U boto3" if sys.version_info >= (3, 10) else "，Python 3.9 装不到 1.45，先换 Python")))
 except ImportError:
     out("FAIL", "boto3", "未安装：pip install -U boto3 pyyaml"); sys.exit(1)
 try:
