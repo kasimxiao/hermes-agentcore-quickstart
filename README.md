@@ -24,7 +24,7 @@ Hermes 本体不改一行：在你的镜像上**只加一层**适配层(`adapter
 
 ## 30 分钟跑通
 
-**前提**(完整清单、配置项和权限说明见 [docs/00-快速部署与权限.md](docs/00-快速部署与权限.md))：一个 AWS 账号，凭证需要管理员权限，或 `infra/iam/deployer-policy.json` 里的权限；调用方需要 `infra/iam/app-policy.json` 里的权限；本机 Python 3.10+；一个模型：默认用 Bedrock(需在该区域开通，默认 Claude Sonnet 4.6)，也可以用 Hermes 支持的任意其他供应商(API key 存 Secrets Manager，配置 `MODEL_PROVIDER` / `MODEL_SECRET`)；你的 Hermes 镜像有 **linux/arm64** 版本，并且 CodeBuild 能拉到(公共仓库，或本账号 ECR)。本机**不需要** Docker——镜像在 AWS CodeBuild(ARM)里构建。
+**前提**(逐步操作、配置项和权限说明见 [docs/00-部署指南.md](docs/00-部署指南.md))：一个 AWS 账号，凭证需要管理员权限，或 `infra/iam/deployer-policy.json` 里的权限；调用方需要 `infra/iam/app-policy.json` 里的权限；本机 Python 3.10+；一个模型：默认用 Bedrock(需在该区域开通，默认 Claude Sonnet 4.6)，也可以用 Hermes 支持的任意其他供应商(API key 存 Secrets Manager，配置 `MODEL_PROVIDER` / `MODEL_SECRET`)；你的 Hermes 镜像有 **linux/arm64** 版本，并且 CodeBuild 能拉到(公共仓库，或本账号 ECR)。本机**不需要** Docker——镜像在 AWS CodeBuild(ARM)里构建。
 
 ```bash
 # 0. 依赖(需要 boto3 >= 1.45)
@@ -57,7 +57,7 @@ python client/hermes_client.py bob   chat "我是谁？你记得 alice 说过什
 
 | 文档 | 讲什么 |
 | --- | --- |
-| [00-快速部署与权限](docs/00-快速部署与权限.md) | **先看这篇**：准备清单、`config.env` 每一项、部署权限、调用权限、自动创建的执行角色 |
+| [00-部署指南](docs/00-部署指南.md) | **先看这篇**：第 0~11 步从准备、推镜像、配置、预检、部署到验收、清理，每步有命令、实测输出和说明；附录是 `config.env` 每一项、部署/调用权限、自动创建的执行角色 |
 | [01-架构与分工](docs/01-架构与分工.md) | 平台、业务后端、适配层各做什么；数据放在哪；隔离靠什么 |
 | [02-镜像构建](docs/02-镜像构建.md) | 你的镜像需要满足什么、增量层加了什么、怎么构建/改造后重建 |
 | [03-适配层说明](docs/03-适配层说明.md) | 适配层的生命周期、环境变量、生成的 Hermes 配置、怎么保留你自己的配置 |
@@ -68,7 +68,6 @@ python client/hermes_client.py bob   chat "我是谁？你记得 alice 说过什
 | [08-岗位与权限维护](docs/08-岗位与权限维护.md) | 多岗位时怎么维护各自的 skill、MCP、Hermes 配置和 AWS 权限，执行步骤 |
 | [09-验证范围与能力边界](docs/09-验证范围与能力边界.md) | 客户常测的场景逐项列出：是否支持、怎么验证、实测结果；本包没有覆盖的能力 |
 | [10-定时任务](docs/10-定时任务.md) | 用户在对话里建定时任务(一次性 / 周期)：原理、配置、用法、结果在哪、隔离、排错 |
-| [11-部署实测记录](docs/11-部署实测记录.md) | 一次完整实测：用 OpenAI 兼容端点(New API)作模型、最小权限身份，部署每一步的命令、耗时和输出，验收结果 |
 
 ## 清理
 
@@ -77,3 +76,4 @@ python infra/cleanup.py                 # 先列出将删除的资源
 python infra/cleanup.py --yes           # 删除(S3 桶默认保留，含用户数据)
 python infra/cleanup.py --yes --delete-bucket
 ```
+
